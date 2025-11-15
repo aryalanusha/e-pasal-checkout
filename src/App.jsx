@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { BrowserRouter as Router, Routes, Route, useLocation } from "react-router-dom";
 
 import Navbar from "./Components/Navbar";
@@ -9,10 +9,11 @@ import Home from "./Components/Home";
 import SignIn from "./Components/SignIn";
 import Register from "./Components/Register";
 import Cart from "./Components/Cart";
+import Checkout from "./Components/Checkout";
 import Profile from "./Components/profile";
 import  Settings from "./Components/setting";
 
-  const LayoutWrapper = ({ children }) => {
+  const LayoutWrapper = ({ children, searchTerm, setSearchTerm, cartItemsCount }) => {
   const location = useLocation();
 
   //  Hide Navbar
@@ -28,7 +29,14 @@ import  Settings from "./Components/setting";
 
   return (
     <>
-      {!hideNavbar && <Navbar />}
+      {!hideNavbar && (
+        <Navbar 
+          searchTerm={searchTerm} 
+          setSearchTerm={setSearchTerm}
+          cartItemsCount={cartItemsCount}
+          isLandingPage={location.pathname === "/"}
+        />
+      )}
       {children}
       {!hideFooter && <Footer />}
     </>
@@ -36,9 +44,39 @@ import  Settings from "./Components/setting";
 };
 
 function App() {
+  const [searchTerm, setSearchTerm] = useState("");
+  const [cartItemsCount, setCartItemsCount] = useState(0);
+
+  // Update cart count from localStorage
+  useEffect(() => {
+    const updateCartCount = () => {
+      const cart = JSON.parse(localStorage.getItem("cart") || "[]");
+      const count = cart.reduce((sum, item) => sum + (item.quantity || 1), 0);
+      setCartItemsCount(count);
+    };
+
+    updateCartCount();
+    // Listen for storage changes
+    window.addEventListener("storage", updateCartCount);
+    // Also check periodically for same-tab updates
+    const interval = setInterval(updateCartCount, 1000);
+
+    return () => {
+      window.removeEventListener("storage", updateCartCount);
+      clearInterval(interval);
+    };
+  }, []);
+
+  // Sync search term to localStorage for cross-component access
+  useEffect(() => {
+    if (searchTerm !== undefined) {
+      localStorage.setItem("searchTerm", searchTerm);
+    }
+  }, [searchTerm]);
+
   return (
     <Router>
-      <LayoutWrapper>
+      <LayoutWrapper searchTerm={searchTerm} setSearchTerm={setSearchTerm} cartItemsCount={cartItemsCount}>
         <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route path="/signin" element={<SignIn />} />
@@ -60,6 +98,14 @@ function App() {
             element={
               <ProtectedRoute>
                 <Cart />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/checkout"
+            element={
+              <ProtectedRoute>
+                <Checkout />
               </ProtectedRoute>
             }
           />

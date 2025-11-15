@@ -43,11 +43,14 @@ const Categories = ({ categories, selectedCategory, setSelectedCategory }) => {
           {categories.map(category => (
             <div 
               key={category.id}
-              className="category-card"
+              className={`category-card ${selectedCategory === category.id ? 'active' : ''}`}
               onClick={() => handleCategoryCardClick(category.id)}
             >
               <img src={category.image} alt={category.name} />
-              <div className="category-label">{category.name}</div>
+              <div className="category-label">
+                {category.name}
+                {selectedCategory === category.id && <span className="category-check">✓</span>}
+              </div>
             </div>
           ))}
         </div>

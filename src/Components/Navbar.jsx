@@ -65,9 +65,28 @@ const Navbar = ({ cartItemsCount, searchTerm, setSearchTerm, isLandingPage = fal
             <input
               type="text"
               placeholder="Search for products..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              value={searchTerm || ""}
+              onChange={(e) => setSearchTerm && setSearchTerm(e.target.value)}
+              onKeyPress={(e) => {
+                if (e.key === "Enter" && searchTerm) {
+                  // Navigate to home if not already there
+                  if (window.location.pathname !== "/home") {
+                    navigate("/home");
+                  }
+                }
+              }}
             />
+            <button 
+              className="search-btn"
+              onClick={() => {
+                if (searchTerm && window.location.pathname !== "/home") {
+                  navigate("/home");
+                }
+              }}
+              aria-label="Search"
+            >
+              🔍
+            </button>
           </div>
 
           {/* Header Icons */}
